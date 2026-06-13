@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematicamente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Fredoka+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <!-- UI Overlay -->
+        <div id="ui-layer" class="glass-panel active">
+            
+
+
+            <!-- Screen 1: Main Menu -->
+            <div id="screen-main" class="screen active">
+                <!-- Top Buttons -->
+                <button id="lang-toggle" onclick="app.toggleLanguage()" class="lang-btn">🇺🇸 English</button>
+                <a href="https://www.youtube.com/playlist?list=PL97_etaj6Z44FPCLeapSHldL_kprDzE3b" target="_blank" class="tutorial-btn">Tutoriales</a>
+
+                <h1 class="game-title">
+                    <img src="Matematicamente.png" alt="Matematicamente" class="game-logo">
+                </h1>
+                <div class="menu-options horizontal">
+                    <button class="main-btn btn-primary" onclick="app.navigate('screen-repaso')" data-i18n="reviewMode">Modo repaso</button>
+                    <button class="main-btn btn-secondary" onclick="app.startFastGameSetup()" data-i18n="fastGame">Juego rápido</button>
+                </div>
+            </div>
+
+            <!-- Screen 1.5: Review Mode -->
+            <div id="screen-repaso" class="screen">
+                <h2 data-i18n="reviewMode">Modo repaso</h2>
+                <div class="menu-options">
+                    <button class="main-btn btn-primary" onclick="app.navigate('screen-basic-ops')" data-i18n="basicOps">Operaciones Básicas</button>
+                    <button class="main-btn btn-secondary" onclick="app.navigate('screen-tables')" data-i18n="multiTables">Tablas de Multiplicar</button>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-main')" data-i18n="back">Atrás</button>
+                </div>
+            </div>
+
+            <!-- Screen 2: Basic Operations Menu -->
+            <div id="screen-basic-ops" class="screen">
+                <h2 data-i18n="basicOpsTitle">Configurar Operaciones Básicas</h2>
+                
+                <div class="op-selectors">
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-add" checked onchange="app.toggleConfig('add')"> <span data-i18n="addition">Suma</span></label>
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-sub" onchange="app.toggleConfig('sub')"> <span data-i18n="subtraction">Resta</span></label>
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-mul" onchange="app.toggleConfig('mul')"> <span data-i18n="multiplication">Multiplicación</span></label>
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-div" onchange="app.toggleConfig('div')"> <span data-i18n="division">División</span></label>
+                </div>
+
+                <div class="config-panels">
+                    <div id="config-add" class="config-panel">
+                        <h3 data-i18n="addition">Suma</h3>
+                        <label><span data-i18n="numCount">Cantidad de números:</span> <input type="number" id="add-count" min="2" max="5" value="2"></label>
+                        <label><span data-i18n="digitCount">Cantidad de dígitos:</span> <input type="number" id="add-digits" min="1" max="4" value="1"></label>
+                    </div>
+                    <div id="config-sub" class="config-panel hidden">
+                        <h3 data-i18n="subtraction">Resta</h3>
+                        <label><span data-i18n="digitCount1">Dígitos 1er número:</span> <input type="number" id="sub-digits-1" min="1" max="4" value="1" oninput="app.enforceConstraints()"></label>
+                        <label><span data-i18n="digitCount2">Dígitos 2do número:</span> <input type="number" id="sub-digits-2" min="1" max="4" value="1" oninput="app.enforceConstraints()"></label>
+                    </div>
+                    <div id="config-mul" class="config-panel hidden">
+                        <h3 data-i18n="multiplication">Multiplicación</h3>
+                        <label><span data-i18n="factor1Digits">Dígitos 1er factor:</span> <input type="number" id="mul-digits-1" min="1" max="3" value="1" oninput="app.enforceConstraints()"></label>
+                        <label><span data-i18n="factor2Digits">Dígitos 2do factor:</span> <input type="number" id="mul-digits-2" min="1" max="3" value="1" oninput="app.enforceConstraints()"></label>
+                    </div>
+                    <div id="config-div" class="config-panel hidden">
+                        <h3 data-i18n="division">División</h3>
+                        <label><span data-i18n="dividendDigits">Dígitos dividendo:</span> <input type="number" id="div-dividend" min="1" max="4" value="2" oninput="app.enforceConstraints()"></label>
+                        <label><span data-i18n="divisorDigits">Dígitos divisor:</span> <input type="number" id="div-divisor" min="1" max="2" value="1" oninput="app.enforceConstraints()"></label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-repaso')" data-i18n="back">Atrás</button>
+                    <button class="nav-btn btn-next" onclick="app.goToFinalConfig('basic')" data-i18n="next">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Screen 3: Multiplication Tables -->
+            <div id="screen-tables" class="screen">
+                <h2 data-i18n="tablesTitle">Seleccionar Tablas</h2>
+                <div class="tables-grid">
+                    <!-- Checkboxes generated by JS -->
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-repaso')" data-i18n="back">Atrás</button>
+                    <button class="nav-btn btn-next" onclick="app.goToFinalConfig('tables')" data-i18n="next">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Screen 4: Combined Operations -->
+            <div id="screen-combined" class="screen">
+                <h2 data-i18n="combinedTitle">Operaciones Combinadas</h2>
+                
+                <div class="op-selectors">
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-comb-add" checked> <span data-i18n="addition">Suma</span></label>
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-comb-sub" checked> <span data-i18n="subtraction">Resta</span></label>
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-comb-mul"> <span data-i18n="multiplication">Multiplicación</span></label>
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-comb-div"> <span data-i18n="division">División</span></label>
+                </div>
+
+                <div class="config-panel">
+                    <label><span data-i18n="numCount">Cantidad de números:</span> <input type="number" id="comb-count" min="3" max="6" value="3"></label>
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-brackets"> <span data-i18n="useBrackets">Usar paréntesis/llaves</span></label>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-main')" data-i18n="back">Atrás</button>
+                    <button class="nav-btn btn-next" onclick="app.goToFinalConfig('combined')" data-i18n="next">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Screen 5: Final Game Config (Levels & Time) -->
+            <div id="screen-final-config" class="screen">
+                <h2 data-i18n="gameSettings">Ajustes del Juego</h2>
+                <div class="config-panel center-content" style="max-width: 800px;">
+                    <label>
+                        <span data-i18n="startingLives">Vidas Iniciales:</span>
+                        <input type="number" id="game-lives" min="1" max="10" value="5">
+                    </label>
+                    <label>
+                        <span data-i18n="levelsCount">Niveles (5-20):</span>
+                        <input type="number" id="game-levels" min="5" max="20" value="5">
+                    </label>
+                    <label style="flex-direction: column; align-items: flex-start; gap: 0.5rem;">
+                        <span data-i18n="timePerLevel">Tiempo por nivel:</span>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; width: 100%;">
+                            <button class="table-chk" id="btn-time-0" onclick="app.setTime(0)" style="padding: 0.5rem; font-size: 1rem;">Sin tiempo</button>
+                            <button class="table-chk selected" id="btn-time-30" onclick="app.setTime(30)" style="padding: 0.5rem; font-size: 1rem;">00:30</button>
+                            <button class="table-chk" id="btn-time-45" onclick="app.setTime(45)" style="padding: 0.5rem; font-size: 1rem;">00:45</button>
+                            <button class="table-chk" id="btn-time-60" onclick="app.setTime(60)" style="padding: 0.5rem; font-size: 1rem;">01:00</button>
+                            <button class="table-chk" id="btn-time-75" onclick="app.setTime(75)" style="padding: 0.5rem; font-size: 1rem;">01:15</button>
+                            <button class="table-chk" id="btn-time-90" onclick="app.setTime(90)" style="padding: 0.5rem; font-size: 1rem;">01:30</button>
+                            <button class="table-chk" id="btn-time-105" onclick="app.setTime(105)" style="padding: 0.5rem; font-size: 1rem;">01:45</button>
+                            <button class="table-chk" id="btn-time-120" onclick="app.setTime(120)" style="padding: 0.5rem; font-size: 1rem;">02:00</button>
+                        </div>
+                    </label>
+                    <label style="flex-direction: column; align-items: flex-start; gap: 0.5rem;">
+                        <span data-i18n="enemiesConfig">Enemigos:</span>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; width: 100%;">
+                            <button class="table-chk" id="btn-enemy-0" onclick="app.setEnemies(0)" style="padding: 0.5rem; font-size: 1rem;">Sin enemigos</button>
+                            <button class="table-chk" id="btn-enemy-2" onclick="app.setEnemies(2)" style="padding: 0.5rem; font-size: 1rem;">2</button>
+                            <button class="table-chk" id="btn-enemy-3" onclick="app.setEnemies(3)" style="padding: 0.5rem; font-size: 1rem;">3</button>
+                            <button class="table-chk" id="btn-enemy-4" onclick="app.setEnemies(4)" style="padding: 0.5rem; font-size: 1rem;">4</button>
+                            <button class="table-chk" id="btn-enemy-5" onclick="app.setEnemies(5)" style="padding: 0.5rem; font-size: 1rem;">5</button>
+                            <button class="table-chk selected" id="btn-enemy-prog" onclick="app.setEnemies('prog')" style="padding: 0.5rem; font-size: 1rem;">Progresivo</button>
+                        </div>
+                    </label>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-back" onclick="app.goBackFromFinal()" data-i18n="back">Atrás</button>
+                    <button class="nav-btn btn-play" onclick="app.startGame()" data-i18n="play">¡Jugar!</button>
+                </div>
+            </div>
+            
+            <!-- Screen: Level Complete Popup -->
+            <div id="screen-level-complete" class="screen">
+                <h2 data-i18n="goodJob" style="color: var(--secondary);">¡Buen Trabajo!</h2>
+                <div class="config-panel center-content" style="text-align: center;">
+                    <p><strong data-i18n="operation">Operación:</strong> <br><span id="level-complete-op" style="font-size: 1.5rem;"></span></p>
+                    <p><strong data-i18n="correctAnswer">Respuesta:</strong> <br><span id="level-complete-ans" style="font-size: 2rem; color: var(--tertiary);"></span></p>
+                </div>
+                <div class="nav-buttons" style="justify-content: center;">
+                    <button class="nav-btn btn-next" onclick="app.goToNextLevel()" data-i18n="nextLevel">Siguiente Nivel</button>
+                </div>
+            </div>
+
+            <!-- Screen: Phase Summary -->
+            <div id="screen-phase-summary" class="screen">
+                <h2 data-i18n="phaseComplete">Fase Completada</h2>
+                <div class="config-panel" style="width: 100%; text-align: left; max-height: 400px; overflow-y: auto;">
+                    <ul id="phase-history" style="list-style-type: none; padding-left: 0; margin: 0; font-size: 1.2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; text-align: center;">
+                    </ul>
+                </div>
+                <div class="nav-buttons" style="justify-content: center;">
+                    <button class="nav-btn btn-next" onclick="app.showPowerupSelection()" data-i18n="next">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- Screen: Powerups -->
+            <div id="screen-powerups" class="screen" style="position: relative;">
+                <button id="btn-back-powerups" class="nav-btn btn-back" onclick="app.resetToMain()" style="position: absolute; top: 10px; left: 10px; display: none; padding: 0.5rem 1rem; font-size: 1rem;" data-i18n="mainMenu">Menú Principal</button>
+                <h3 id="powerup-phase-title" style="color: var(--secondary); margin-bottom: 0.5rem; font-size: 1.5rem;"></h3>
+                <h2 data-i18n="choosePowerup">Elige un Comodín</h2>
+                <div id="powerup-options" class="powerup-container">
+                    <!-- Dynamic powerups -->
+                </div>
+                <div class="nav-buttons" id="powerup-nav" style="display: none; justify-content: center; margin-top: 1rem;">
+                    <button class="nav-btn btn-next" onclick="app.startNextPhase()" data-i18n="next">Siguiente</button>
+                </div>
+            </div>
+            
+            <!-- Screen 6: Game Over / Victory -->
+            <div id="screen-result" class="screen">
+                <h2 id="result-title"></h2>
+                <p id="result-message"></p>
+                
+                <div id="result-stats" class="config-panel" style="text-align: left; margin: 1rem 0; width: 100%;">
+                    <div style="display: flex; justify-content: space-around; flex-wrap: wrap; margin-bottom: 1rem;">
+                        <p><strong data-i18n="correctAnswers">Aciertos:</strong> <span id="stat-correct">0</span></p>
+                        <p><strong data-i18n="mistakes">Equivocaciones:</strong> <span id="stat-wrong">0</span></p>
+                        <p><strong data-i18n="remainingLives">Vidas Restantes:</strong> <span id="stat-lives">0</span></p>
+                    </div>
+                    <hr style="margin: 0.5rem 0; border-color: rgba(255,255,255,0.2);">
+                    <h3 data-i18n="summary" style="margin-bottom: 0.5rem; text-align: center;">Resumen de Partida</h3>
+                    <ul id="stat-history" style="list-style-type: none; padding-left: 0; margin: 0; font-size: 1.2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; text-align: center;">
+                    </ul>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-play" onclick="app.resetToMain()" data-i18n="mainMenu">Menú Principal</button>
+                    <button class="nav-btn btn-next" onclick="app.playAgain()" data-i18n="playAgain">Jugar de Nuevo</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Game Layer -->
+        <div id="game-layer" class="hidden">
+            <div id="canvas-container">
+                <canvas id="gameCanvas"></canvas>
+            </div>
+            <div id="side-panel" class="glass-panel active">
+                <h2 data-i18n="operation" style="margin-bottom: 0.5rem; font-size: 1.5rem;">Operación:</h2>
+                <div id="question-overlay" class="question-banner">
+                    <span id="current-question">?</span>
+                </div>
+                
+                <div id="hud">
+                    <div id="hud-phase-container" class="hud-item" style="display: none; font-weight: bold; font-size: 1.5rem; text-align: center; justify-content: center;">Fase <span id="hud-phase">1</span></div>
+                    <div class="hud-item" style="justify-content: center; font-size: 1.5rem; font-weight: bold;"><span data-i18n="level">Nivel</span> <span id="hud-level">1</span>/<span id="hud-total-levels">5</span></div>
+                    <div class="hud-item"><span data-i18n="time">Tiempo</span>: <span id="hud-time">30</span>s</div>
+                    <div class="hud-item" style="display: flex; flex-direction: column; align-items: center; margin-top: 1rem;">
+                        <span data-i18n="lives">Vidas</span>:
+                        <div id="hud-lives" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; font-size: 1.5rem;">❤️❤️❤️❤️❤️</div>
+                    </div>
+                    <div class="hud-item" id="hud-stun" style="display: none; flex-direction: row; justify-content: center; align-items: center; margin-top: 1rem; color: #E67E22; gap: 0.5rem;">
+                        <span data-i18n="powerup_stun_name">Cuerpo Firme</span>:
+                        <span style="font-size: 1.5rem; font-weight: bold;"><span id="hud-stun-uses">3</span>/3</span>
+                    </div>
+                    <button class="nav-btn btn-secondary" onclick="if(window.game) window.game.togglePause()" style="padding: 0.5rem 1rem; font-size: 1.2rem; width: 100%; margin-top: 1rem;" data-i18n="pause">Pausar</button>
+                    <button class="nav-btn btn-play" onclick="app.resetToMain()" style="padding: 0.5rem 1rem; font-size: 1.2rem; width: 100%; margin-top: 0.5rem;" data-i18n="mainMenu">Menú Principal</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/math.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
