@@ -245,6 +245,199 @@ const mathEngine = {
             answer: answer,
             options: options // array of 6 elements
         };
+    },
+
+    formatLluviaResult(question, answer) {
+        if (isNaN(answer) || answer === null || answer === undefined) answer = 0;
+        
+        // Generate 2 incorrect answers
+        let distractors = new Set();
+        let attempts = 0;
+        while(distractors.size < 2 && attempts < 100) {
+            attempts++;
+            let offset = Math.floor(Math.random() * 10) + 1;
+            let sign = Math.random() > 0.5 ? 1 : -1;
+            let wrong = answer + (offset * sign);
+            if (wrong >= 0 && wrong !== answer) {
+                distractors.add(wrong);
+            }
+        }
+
+        let options = Array.from(distractors);
+        options.push(answer);
+        // Shuffle options
+        options.sort(() => Math.random() - 0.5);
+
+        return {
+            question: question,
+            answer: answer,
+            options: options // array of 3 elements
+        };
+    },
+
+    generateLluviaProblem(difficultyOrConfig) {
+        let question = '';
+        let answer = 0;
+        let op = 'add';
+
+        if (typeof difficultyOrConfig === 'string') {
+            // Standard Difficulty Mode
+            const difficulty = difficultyOrConfig; // 'facil', 'medio', 'dificil', 'imposible'
+            if (difficulty === 'facil') {
+                op = Math.random() > 0.5 ? 'add' : 'sub';
+                if (op === 'add') {
+                    let n1 = this.getRandomInt(1);
+                    let n2 = this.getRandomInt(1);
+                    question = `${n1} + ${n2}`;
+                    answer = n1 + n2;
+                } else {
+                    let n1 = this.getRandomInt(1);
+                    let n2 = this.getRandomInt(1);
+                    if (n1 < n2) [n1, n2] = [n2, n1];
+                    question = `${n1} - ${n2}`;
+                    answer = n1 - n2;
+                }
+            } else if (difficulty === 'medio') {
+                const choices = ['add', 'sub', 'mul'];
+                op = choices[Math.floor(Math.random() * choices.length)];
+                if (op === 'add') {
+                    let n1 = this.getRandomInt(2);
+                    let n2 = this.getRandomInt(1);
+                    question = `${n1} + ${n2}`;
+                    answer = n1 + n2;
+                } else if (op === 'sub') {
+                    let n1 = this.getRandomInt(2);
+                    let n2 = this.getRandomInt(1);
+                    if (n1 < n2) [n1, n2] = [n2, n1];
+                    question = `${n1} - ${n2}`;
+                    answer = n1 - n2;
+                } else if (op === 'mul') {
+                    let n1 = this.getRandomInt(1);
+                    let n2 = this.getRandomInt(1);
+                    question = `${n1} × ${n2}`;
+                    answer = n1 * n2;
+                }
+            } else if (difficulty === 'dificil') {
+                const choices = ['add', 'sub', 'mul', 'div'];
+                op = choices[Math.floor(Math.random() * choices.length)];
+                if (op === 'add') {
+                    let n1 = this.getRandomInt(2);
+                    let n2 = this.getRandomInt(2);
+                    question = `${n1} + ${n2}`;
+                    answer = n1 + n2;
+                } else if (op === 'sub') {
+                    let n1 = this.getRandomInt(2);
+                    let n2 = this.getRandomInt(2);
+                    if (n1 < n2) [n1, n2] = [n2, n1];
+                    question = `${n1} - ${n2}`;
+                    answer = n1 - n2;
+                } else if (op === 'mul') {
+                    let n1 = this.getRandomInt(2);
+                    let n2 = this.getRandomInt(1);
+                    question = `${n1} × ${n2}`;
+                    answer = n1 * n2;
+                } else if (op === 'div') {
+                    let divisor = this.getRandomInt(1);
+                    let quotient = this.getRandomInt(1);
+                    let attempts = 0;
+                    while (divisor * quotient > 9 && attempts < 100) {
+                        divisor = this.getRandomInt(1);
+                        quotient = this.getRandomInt(1);
+                        attempts++;
+                    }
+                    if (divisor * quotient > 9) {
+                        divisor = 2;
+                        quotient = 3;
+                    }
+                    let dividend = divisor * quotient;
+                    question = `${dividend} ÷ ${divisor}`;
+                    answer = quotient;
+                }
+            } else if (difficulty === 'imposible') {
+                const choices = ['add', 'sub', 'mul', 'div'];
+                op = choices[Math.floor(Math.random() * choices.length)];
+                if (op === 'add') {
+                    let n1 = this.getRandomInt(3);
+                    let n2 = this.getRandomInt(3);
+                    question = `${n1} + ${n2}`;
+                    answer = n1 + n2;
+                } else if (op === 'sub') {
+                    let n1 = this.getRandomInt(3);
+                    let n2 = this.getRandomInt(3);
+                    if (n1 < n2) [n1, n2] = [n2, n1];
+                    question = `${n1} - ${n2}`;
+                    answer = n1 - n2;
+                } else if (op === 'mul') {
+                    let n1 = this.getRandomInt(3);
+                    let n2 = this.getRandomInt(1);
+                    question = `${n1} × ${n2}`;
+                    answer = n1 * n2;
+                } else if (op === 'div') {
+                    let divisor = this.getRandomInt(1);
+                    let quotient = this.getRandomInt(2);
+                    let minQ = Math.ceil(10 / divisor);
+                    let maxQ = Math.floor(99 / divisor);
+                    if (minQ <= maxQ) {
+                        quotient = Math.floor(Math.random() * (maxQ - minQ + 1)) + minQ;
+                    } else {
+                        divisor = 2;
+                        quotient = 30;
+                    }
+                    let dividend = divisor * quotient;
+                    question = `${dividend} ÷ ${divisor}`;
+                    answer = quotient;
+                }
+            }
+        } else {
+            // Custom Config Mode
+            const config = difficultyOrConfig;
+            const ops = config.ops;
+            op = ops[Math.floor(Math.random() * ops.length)];
+
+            if (op === 'add') {
+                const conf = config.add;
+                let numbers = [];
+                for(let i=0; i<conf.count; i++) numbers.push(this.getRandomInt(conf.digits));
+                question = numbers.join(' + ');
+                answer = numbers.reduce((a, b) => a + b, 0);
+            } 
+            else if (op === 'sub') {
+                const conf = config.sub;
+                let n1 = this.getRandomInt(conf.digits1);
+                let n2 = this.getRandomInt(conf.digits2);
+                if (n1 < n2) [n1, n2] = [n2, n1];
+                question = `${n1} - ${n2}`;
+                answer = n1 - n2;
+            }
+            else if (op === 'mul') {
+                const conf = config.mul;
+                let n1 = this.getRandomInt(conf.digits1);
+                let n2 = this.getRandomInt(conf.digits2);
+                question = `${n1} × ${n2}`;
+                answer = n1 * n2;
+            }
+            else if (op === 'div') {
+                const conf = config.div;
+                let divisor = this.getRandomInt(conf.divisorDigits);
+                let qDigits = Math.max(1, conf.dividendDigits - conf.divisorDigits);
+                
+                let minDividend = Math.pow(10, conf.dividendDigits - 1);
+                let maxDividend = Math.pow(10, conf.dividendDigits) - 1;
+                
+                let minQ = Math.ceil(minDividend / divisor);
+                let maxQ = Math.floor(maxDividend / divisor);
+                let quotient = 2;
+                if (minQ <= maxQ) {
+                    quotient = Math.floor(Math.random() * (maxQ - minQ + 1)) + minQ;
+                }
+                
+                let dividend = divisor * quotient;
+                question = `${dividend} ÷ ${divisor}`;
+                answer = quotient;
+            }
+        }
+
+        return this.formatLluviaResult(question, answer);
     }
 
 };

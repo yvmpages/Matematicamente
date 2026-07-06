@@ -6,6 +6,7 @@
     <title>Matematicamente</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Fredoka+One&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
 
@@ -26,8 +27,99 @@
                     <img src="Matematicamente.png" alt="Matematicamente" class="game-logo">
                 </h1>
                 <div class="menu-options horizontal">
-                    <button class="main-btn btn-primary" onclick="app.navigate('screen-repaso')" data-i18n="reviewMode">Modo repaso</button>
+                    <button class="main-btn btn-primary" onclick="app.navigate('screen-classic-menu')" data-i18n="classicMode">Clásico</button>
+                    <button class="main-btn btn-secondary" onclick="app.navigate('screen-lluvia-menu')" data-i18n="lluviaMode">Lluvia de operaciones</button>
+                </div>
+            </div>
+
+            <!-- Screen 1.1: Classic Sub-Menu -->
+            <div id="screen-classic-menu" class="screen">
+                <h2 data-i18n="classicMode">Clásico</h2>
+                <div class="menu-options">
                     <button class="main-btn btn-secondary" onclick="app.startFastGameSetup()" data-i18n="fastGame">Juego rápido</button>
+                    <button class="main-btn btn-primary" onclick="app.navigate('screen-repaso')" data-i18n="reviewMode">Modo repaso</button>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-main')" data-i18n="back">Atrás</button>
+                </div>
+            </div>
+
+            <!-- Screen 1.2: Lluvia Sub-Menu -->
+            <div id="screen-lluvia-menu" class="screen">
+                <h2 data-i18n="lluviaMode">Lluvia de operaciones</h2>
+                <div class="menu-options">
+                    <button class="main-btn btn-primary" onclick="app.navigate('screen-lluvia-difficulty')" data-i18n="startGame">Iniciar partida</button>
+                    <button class="main-btn btn-secondary" onclick="app.navigate('screen-lluvia-create')" data-i18n="createGame">Crear partida</button>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-main')" data-i18n="back">Atrás</button>
+                </div>
+            </div>
+
+            <!-- Screen 1.3: Lluvia Difficulty -->
+            <div id="screen-lluvia-difficulty" class="screen">
+                <h2 data-i18n="difficulty">Dificultad</h2>
+                <div class="menu-options">
+                    <button class="main-btn btn-diff-easy" onclick="app.startLluviaGame('facil')" data-i18n="easy">Fácil</button>
+                    <button class="main-btn btn-diff-medium" onclick="app.startLluviaGame('medio')" data-i18n="medium">Medio</button>
+                    <button class="main-btn btn-diff-hard" onclick="app.startLluviaGame('dificil')" data-i18n="hard">Difícil</button>
+                    <button class="main-btn btn-diff-impossible" onclick="app.startLluviaGame('imposible')" data-i18n="impossible">Imposible</button>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-lluvia-menu')" data-i18n="back">Atrás</button>
+                </div>
+            </div>
+
+            <!-- Screen 1.4: Lluvia Create Custom Game -->
+            <div id="screen-lluvia-create" class="screen">
+                <h2 data-i18n="customGame">Configurar Partida</h2>
+                
+                <div class="config-panel center-content" style="max-width: 800px; width: 100%; margin-bottom: 1.5rem;">
+                    <div style="display: flex; gap: 2rem; width: 100%; justify-content: space-around; flex-wrap: wrap;">
+                        <label style="flex: 1; min-width: 200px; display: flex; justify-content: space-between; align-items: center;">
+                            <span data-i18n="startingLives">Vidas Iniciales:</span>
+                            <input type="number" id="lluvia-lives" min="1" max="10" value="5">
+                        </label>
+                        <label style="flex: 1; min-width: 200px; display: flex; justify-content: space-between; align-items: center;">
+                            <span data-i18n="timeLimit">Tiempo (segundos):</span>
+                            <input type="number" id="lluvia-time" min="10" max="600" value="90">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="op-selectors">
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-lluvia-add" checked onchange="app.toggleLluviaConfig('add')"> <span data-i18n="addition">Suma</span></label>
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-lluvia-sub" onchange="app.toggleLluviaConfig('sub')"> <span data-i18n="subtraction">Resta</span></label>
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-lluvia-mul" onchange="app.toggleLluviaConfig('mul')"> <span data-i18n="multiplication">Multiplicación</span></label>
+                    <label class="checkbox-glass"><input type="checkbox" id="chk-lluvia-div" onchange="app.toggleLluviaConfig('div')"> <span data-i18n="division">División</span></label>
+                </div>
+
+                <div class="config-panels" style="width: 100%;">
+                    <div id="config-lluvia-add" class="config-panel">
+                        <h3 data-i18n="addition">Suma</h3>
+                        <label><span data-i18n="numCount">Cantidad de números:</span> <input type="number" id="lluvia-add-count" min="2" max="5" value="2"></label>
+                        <label><span data-i18n="digitCount">Cantidad de dígitos:</span> <input type="number" id="lluvia-add-digits" min="1" max="4" value="1"></label>
+                    </div>
+                    <div id="config-lluvia-sub" class="config-panel hidden">
+                        <h3 data-i18n="subtraction">Resta</h3>
+                        <label><span data-i18n="digitCount1">Dígitos 1er número:</span> <input type="number" id="lluvia-sub-digits-1" min="1" max="4" value="1" oninput="app.enforceLluviaConstraints()"></label>
+                        <label><span data-i18n="digitCount2">Dígitos 2do número:</span> <input type="number" id="lluvia-sub-digits-2" min="1" max="4" value="1" oninput="app.enforceLluviaConstraints()"></label>
+                    </div>
+                    <div id="config-lluvia-mul" class="config-panel hidden">
+                        <h3 data-i18n="multiplication">Multiplicación</h3>
+                        <label><span data-i18n="factor1Digits">Dígitos 1er factor:</span> <input type="number" id="lluvia-mul-digits-1" min="1" max="3" value="1" oninput="app.enforceLluviaConstraints()"></label>
+                        <label><span data-i18n="factor2Digits">Dígitos 2do factor:</span> <input type="number" id="lluvia-mul-digits-2" min="1" max="3" value="1" oninput="app.enforceLluviaConstraints()"></label>
+                    </div>
+                    <div id="config-lluvia-div" class="config-panel hidden">
+                        <h3 data-i18n="division">División</h3>
+                        <label><span data-i18n="dividendDigits">Dígitos dividendo:</span> <input type="number" id="lluvia-div-dividend" min="1" max="4" value="2" oninput="app.enforceLluviaConstraints()"></label>
+                        <label><span data-i18n="divisorDigits">Dígitos divisor:</span> <input type="number" id="lluvia-div-divisor" min="1" max="2" value="1" oninput="app.enforceLluviaConstraints()"></label>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-lluvia-menu')" data-i18n="back">Atrás</button>
+                    <button class="nav-btn btn-play" onclick="app.startCustomLluviaGame()" data-i18n="play">¡Jugar!</button>
                 </div>
             </div>
 
@@ -39,7 +131,7 @@
                     <button class="main-btn btn-secondary" onclick="app.navigate('screen-tables')" data-i18n="multiTables">Tablas de Multiplicar</button>
                 </div>
                 <div class="nav-buttons">
-                    <button class="nav-btn btn-back" onclick="app.navigate('screen-main')" data-i18n="back">Atrás</button>
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-classic-menu')" data-i18n="back">Atrás</button>
                 </div>
             </div>
 
@@ -251,10 +343,62 @@
             </div>
         </div>
 
+        <!-- Lluvia de Operaciones Game Layer -->
+        <div id="lluvia-game-layer" class="hidden">
+            <div id="lluvia-board">
+                <!-- Countdown Overlay -->
+                <div id="lluvia-countdown-overlay" class="hidden">
+                    <span id="lluvia-countdown-number">5</span>
+                </div>
+                
+                <!-- Fall Area where operations fall -->
+                <div id="lluvia-fall-area"></div>
+                
+                <!-- Answers drawer containers -->
+                <div id="lluvia-answers-container">
+                    <div class="lluvia-answer-drawer" id="lluvia-ans-0" data-index="0">
+                        <div class="lluvia-answer-box draggable-answer" id="lluvia-ans-box-0">?</div>
+                    </div>
+                    <div class="lluvia-answer-drawer" id="lluvia-ans-1" data-index="1">
+                        <div class="lluvia-answer-box draggable-answer" id="lluvia-ans-box-1">?</div>
+                    </div>
+                    <div class="lluvia-answer-drawer" id="lluvia-ans-2" data-index="2">
+                        <div class="lluvia-answer-box draggable-answer" id="lluvia-ans-box-2">?</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="lluvia-side-panel" class="glass-panel active">
+                <h2 data-i18n="lluviaMode" style="margin-bottom: 0.5rem; font-size: 1.5rem; color: var(--secondary);">Lluvia de Operaciones</h2>
+                
+                <div id="lluvia-hud">
+                    <div class="hud-item" style="display: flex; flex-direction: column; align-items: center; margin-top: 1rem;">
+                        <span data-i18n="lives">Vidas</span>:
+                        <div id="lluvia-hud-lives" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; font-size: 1.5rem;">❤️❤️❤️❤️❤️</div>
+                    </div>
+                    <div class="hud-item">
+                        <span data-i18n="time">Tiempo</span>: <span id="lluvia-hud-time">60</span>s
+                    </div>
+                    <div class="hud-item" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <div>
+                            <span data-i18n="hits">Aciertos</span>: <span id="lluvia-hud-hits" style="color: #39FF14; font-weight: bold;">0</span>
+                        </div>
+                        <div>
+                            <span data-i18n="errors">Errores</span>: <span id="lluvia-hud-errors" style="color: var(--primary); font-weight: bold;">0</span>
+                        </div>
+                    </div>
+                    
+                    <button class="nav-btn btn-secondary" id="lluvia-btn-pause" onclick="if(window.lluviaGame) window.lluviaGame.togglePause()" style="padding: 0.5rem 1rem; font-size: 1.2rem; width: 100%; margin-top: 1rem;" data-i18n="pause">Pausar</button>
+                    <button class="nav-btn btn-play" onclick="app.resetToMain()" style="padding: 0.5rem 1rem; font-size: 1.2rem; width: 100%; margin-top: 0.5rem;" data-i18n="mainMenu">Menú Principal</button>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script src="js/math.js"></script>
     <script src="js/game.js"></script>
+    <script src="js/lluvia.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

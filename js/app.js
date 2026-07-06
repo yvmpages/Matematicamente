@@ -58,7 +58,20 @@ const i18n = {
         powerup_stun_name: "Cuerpo firme",
         powerup_stun_desc: "Permite golpear y detener a un enemigo. Tienes 3 intentos. Solo funciona en la fase actual.",
         powerup_extraLife_name: "Vidas extra",
-        powerup_extraLife_desc: "Te cura la vida al máximo, además durante esta fase tendrás 7 vidas."
+        powerup_extraLife_desc: "Te cura la vida al máximo, además durante esta fase tendrás 7 vidas.",
+        classicMode: "Clásico",
+        lluviaMode: "Lluvia de operaciones",
+        startGame: "Iniciar partida",
+        createGame: "Crear partida",
+        difficulty: "Dificultad",
+        easy: "Fácil",
+        medium: "Medio",
+        hard: "Difícil",
+        impossible: "Imposible",
+        customGame: "Configurar Partida",
+        timeLimit: "Tiempo (segundos):",
+        errors: "Errores",
+        hits: "Aciertos"
     },
     en: {
         reviewMode: "Review Mode",
@@ -119,7 +132,20 @@ const i18n = {
         powerup_stun_name: "Firm Body",
         powerup_stun_desc: "Allows you to hit and stop an enemy. You have 3 attempts. Only works in the current phase.",
         powerup_extraLife_name: "Extra Lives",
-        powerup_extraLife_desc: "Heals you to max life, and during this phase you will have 7 lives."
+        powerup_extraLife_desc: "Heals you to max life, and during this phase you will have 7 lives.",
+        classicMode: "Classic",
+        lluviaMode: "Rain of Operations",
+        startGame: "Start Game",
+        createGame: "Create Game",
+        difficulty: "Difficulty",
+        easy: "Easy",
+        medium: "Medium",
+        hard: "Hard",
+        impossible: "Impossible",
+        customGame: "Custom Game",
+        timeLimit: "Time (seconds):",
+        errors: "Errors",
+        hits: "Hits"
     }
 };
 
@@ -361,6 +387,120 @@ const app = {
         }
     },
 
+    toggleLluviaConfig(op) {
+        const isChecked = document.getElementById(`chk-lluvia-${op}`).checked;
+        const panel = document.getElementById(`config-lluvia-${op}`);
+        if (isChecked) {
+            panel.classList.remove('hidden');
+        } else {
+            panel.classList.add('hidden');
+        }
+    },
+
+    enforceLluviaConstraints() {
+        let sub1 = document.getElementById('lluvia-sub-digits-1');
+        let sub2 = document.getElementById('lluvia-sub-digits-2');
+        if (sub1 && sub2) {
+            if (parseInt(sub2.value) > parseInt(sub1.value)) sub2.value = sub1.value;
+            sub2.max = sub1.value;
+        }
+
+        let mul1 = document.getElementById('lluvia-mul-digits-1');
+        let mul2 = document.getElementById('lluvia-mul-digits-2');
+        if (mul1 && mul2) {
+            if (parseInt(mul2.value) > parseInt(mul1.value)) mul2.value = mul1.value;
+            mul2.max = mul1.value;
+        }
+
+        let div1 = document.getElementById('lluvia-div-dividend');
+        let div2 = document.getElementById('lluvia-div-divisor');
+        if (div1 && div2) {
+            if (parseInt(div2.value) > parseInt(div1.value)) div2.value = div1.value;
+            div2.max = div1.value;
+        }
+    },
+
+    startLluviaGame(difficulty) {
+        this.state.mode = 'lluvia';
+        this.state.usedQuestions = [];
+        this.state.stats = { correct: 0, wrong: 0, history: [] };
+
+        document.getElementById('ui-layer').classList.remove('active');
+        document.getElementById('lluvia-game-layer').classList.remove('hidden');
+        
+        if (window.lluviaGame) {
+            window.lluviaGame.start(difficulty);
+        }
+    },
+
+    startCustomLluviaGame() {
+        const useAdd = document.getElementById('chk-lluvia-add').checked;
+        const useSub = document.getElementById('chk-lluvia-sub').checked;
+        const useMul = document.getElementById('chk-lluvia-mul').checked;
+        const useDiv = document.getElementById('chk-lluvia-div').checked;
+
+        if (!useAdd && !useSub && !useMul && !useDiv) {
+            alert("Selecciona al menos una operación");
+            return;
+          }
+
+        const livesInput = document.getElementById('lluvia-lives');
+        let lives = parseInt(livesInput.value) || 5;
+        if (lives < 1) lives = 1;
+        if (lives > 10) lives = 10;
+
+        const timeInput = document.getElementById('lluvia-time');
+        let time = parseInt(timeInput.value) || 90;
+        if (time < 10) time = 10;
+        if (time > 600) time = 600;
+
+        const config = {
+            ops: [],
+            lives: lives,
+            time: time
+        };
+
+        if (useAdd) {
+            config.ops.push('add');
+            config.add = {
+                count: parseInt(document.getElementById('lluvia-add-count').value) || 2,
+                digits: parseInt(document.getElementById('lluvia-add-digits').value) || 1
+            };
+        }
+        if (useSub) {
+            config.ops.push('sub');
+            config.sub = {
+                digits1: parseInt(document.getElementById('lluvia-sub-digits-1').value) || 1,
+                digits2: parseInt(document.getElementById('lluvia-sub-digits-2').value) || 1
+            };
+        }
+        if (useMul) {
+            config.ops.push('mul');
+            config.mul = {
+                digits1: parseInt(document.getElementById('lluvia-mul-digits-1').value) || 1,
+                digits2: parseInt(document.getElementById('lluvia-mul-digits-2').value) || 1
+            };
+        }
+        if (useDiv) {
+            config.ops.push('div');
+            config.div = {
+                dividendDigits: parseInt(document.getElementById('lluvia-div-dividend').value) || 2,
+                divisorDigits: parseInt(document.getElementById('lluvia-div-divisor').value) || 1
+            };
+        }
+
+        this.state.mode = 'lluvia';
+        this.state.usedQuestions = [];
+        this.state.stats = { correct: 0, wrong: 0, history: [] };
+
+        document.getElementById('ui-layer').classList.remove('active');
+        document.getElementById('lluvia-game-layer').classList.remove('hidden');
+
+        if (window.lluviaGame) {
+            window.lluviaGame.start(config);
+        }
+    },
+
     startFastGameSetup() {
         this.state.mode = 'fast';
         this.state.fastGamePhase = 0;
@@ -539,6 +679,7 @@ const app = {
 
     showResult(won, reason) {
         document.getElementById('game-layer').classList.add('hidden');
+        document.getElementById('lluvia-game-layer').classList.add('hidden');
         document.getElementById('ui-layer').classList.add('active');
         this.navigate('screen-result');
 
@@ -559,20 +700,28 @@ const app = {
             gameCompleted: "¡Has completado todos los niveles!"
         };
 
-        if (!won && (reason === 'outOfTime' || reason === 'outOfLives') && window.game) {
-            let compLevels = window.game.currentLevel - 1;
-            let totalLevels = window.game.state.levels;
-            let extra = ` Completaste ${compLevels} de ${totalLevels} niveles.`;
-            msg.textContent = (reasons[reason] || '') + extra;
+        if (!won && (reason === 'outOfTime' || reason === 'outOfLives')) {
+            if (this.state.mode === 'lluvia') {
+                msg.textContent = reasons[reason] || '';
+            } else if (window.game) {
+                let compLevels = window.game.currentLevel - 1;
+                let totalLevels = window.game.state.levels;
+                let extra = ` Completaste ${compLevels} de ${totalLevels} niveles.`;
+                msg.textContent = (reasons[reason] || '') + extra;
+            }
         } else {
             msg.textContent = reasons[reason] || '';
         }
 
         // Populating Stats
-        if (this.state.stats && window.game) {
+        if (this.state.stats) {
             document.getElementById('stat-correct').textContent = this.state.stats.correct;
             document.getElementById('stat-wrong').textContent = this.state.stats.wrong;
-            document.getElementById('stat-lives').textContent = window.game.lives;
+            if (this.state.mode === 'lluvia' && window.lluviaGame) {
+                document.getElementById('stat-lives').textContent = window.lluviaGame.lives;
+            } else if (window.game) {
+                document.getElementById('stat-lives').textContent = window.game.lives;
+            }
 
             const historyList = document.getElementById('stat-history');
             historyList.innerHTML = '';
@@ -590,6 +739,15 @@ const app = {
         this.state.usedQuestions = [];
         this.state.stats = { correct: 0, wrong: 0, history: [] };
         
+        if (this.state.mode === 'lluvia') {
+            document.getElementById('ui-layer').classList.remove('active');
+            document.getElementById('lluvia-game-layer').classList.remove('hidden');
+            if (window.lluviaGame) {
+                window.lluviaGame.start(window.lluviaGame.initialDifficultyOrConfig);
+            }
+            return;
+        }
+
         if (this.state.mode === 'fast') {
             document.getElementById('game-layer').classList.add('hidden');
             document.getElementById('ui-layer').classList.add('active');
@@ -607,10 +765,15 @@ const app = {
 
     resetToMain() {
         document.getElementById('game-layer').classList.add('hidden');
+        document.getElementById('lluvia-game-layer').classList.add('hidden');
         document.getElementById('ui-layer').classList.add('active');
         if (window.game && window.game.gameLoopRef) {
             cancelAnimationFrame(window.game.gameLoopRef);
             window.game.gameLoopRef = null;
+        }
+        if (window.lluviaGame && window.lluviaGame.gameLoopRef) {
+            cancelAnimationFrame(window.lluviaGame.gameLoopRef);
+            window.lluviaGame.gameLoopRef = null;
         }
         this.navigate('screen-main');
     }
