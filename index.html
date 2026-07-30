@@ -21,7 +21,7 @@
             <div id="screen-main" class="screen active">
                 <!-- Top Buttons -->
                 <button id="lang-toggle" onclick="app.toggleLanguage()" class="lang-btn">🇺🇸 English</button>
-                <a href="https://www.youtube.com/playlist?list=PL97_etaj6Z44FPCLeapSHldL_kprDzE3b" target="_blank" class="tutorial-btn">Tutoriales</a>
+                <a href="https://youtube.com/playlist?list=PLMwkFgSRHwj8&si=9eTR8nPnnpyt2RQe" target="_blank" class="tutorial-btn">Tutoriales</a>
 
                 <h1 class="game-title">
                     <img src="Matematicamente.png" alt="Matematicamente" class="game-logo">
@@ -49,10 +49,22 @@
                 <h2 data-i18n="lluviaMode">Lluvia de operaciones</h2>
                 <div class="menu-options">
                     <button class="main-btn btn-primary" onclick="app.navigate('screen-lluvia-difficulty')" data-i18n="startGame">Iniciar partida</button>
-                    <button class="main-btn btn-secondary" onclick="app.navigate('screen-lluvia-create')" data-i18n="createGame">Crear partida</button>
+                    <button class="main-btn btn-secondary" onclick="app.navigate('screen-lluvia-create-menu')" data-i18n="createGame">Crear partida</button>
                 </div>
                 <div class="nav-buttons">
                     <button class="nav-btn btn-back" onclick="app.navigate('screen-main')" data-i18n="back">Atrás</button>
+                </div>
+            </div>
+
+            <!-- Screen 1.2.1: Lluvia Create Menu -->
+            <div id="screen-lluvia-create-menu" class="screen">
+                <h2 data-i18n="createGame">Crear partida</h2>
+                <div class="menu-options">
+                    <button class="main-btn btn-primary" onclick="app.navigate('screen-lluvia-create-basic')" data-i18n="basicOps">Operaciones Básicas</button>
+                    <button class="main-btn btn-secondary" onclick="app.navigate('screen-lluvia-create-tables')" data-i18n="multiTables">Tablas de Multiplicar</button>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-lluvia-menu')" data-i18n="back">Atrás</button>
                 </div>
             </div>
 
@@ -70,8 +82,8 @@
                 </div>
             </div>
 
-            <!-- Screen 1.4: Lluvia Create Custom Game -->
-            <div id="screen-lluvia-create" class="screen">
+            <!-- Screen 1.4: Lluvia Create Custom Basic Operations Game -->
+            <div id="screen-lluvia-create-basic" class="screen">
                 <h2 data-i18n="customGame">Configurar Partida</h2>
                 
                 <div class="config-panel center-content" style="max-width: 800px; width: 100%; margin-bottom: 1.5rem;">
@@ -84,6 +96,36 @@
                             <span data-i18n="timeLimit">Tiempo (segundos):</span>
                             <input type="number" id="lluvia-time" min="10" max="600" value="90">
                         </label>
+                    </div>
+                    <!-- Speed selector basic -->
+                    <div class="speed-selector-container">
+                        <span class="speed-label" data-i18n="fallingSpeed">Velocidad de Caída:</span>
+                        <div class="speed-controls">
+                            <button type="button" class="speed-btn btn-prev" onclick="app.adjustSpeed('basic', -1)">
+                                <svg viewBox="0 0 24 24" width="24" height="24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" fill="currentColor"/></svg>
+                            </button>
+                            <div class="speed-bar-wrapper">
+                                <div class="speed-bar-labels">
+                                    <span class="speed-min-max">Min</span>
+                                    <span class="speed-min-max">Max</span>
+                                </div>
+                                <div class="speed-bar" id="lluvia-basic-speed-bar">
+                                    <div class="speed-segment" data-val="1" onclick="app.setSpeedValue('basic', 1)"><span>1</span></div>
+                                    <div class="speed-segment" data-val="2" onclick="app.setSpeedValue('basic', 2)"><span>2</span></div>
+                                    <div class="speed-segment" data-val="3" onclick="app.setSpeedValue('basic', 3)"><span>3</span></div>
+                                    <div class="speed-segment" data-val="4" onclick="app.setSpeedValue('basic', 4)"><span>4</span></div>
+                                    <div class="speed-segment" data-val="5" onclick="app.setSpeedValue('basic', 5)"><span>5</span></div>
+                                    <div class="speed-segment" data-val="6" onclick="app.setSpeedValue('basic', 6)"><span>6</span></div>
+                                    <div class="speed-segment" data-val="7" onclick="app.setSpeedValue('basic', 7)"><span>7</span></div>
+                                    <div class="speed-segment" data-val="8" onclick="app.setSpeedValue('basic', 8)"><span>8</span></div>
+                                    <div class="speed-segment" data-val="9" onclick="app.setSpeedValue('basic', 9)"><span>9</span></div>
+                                    <div class="speed-segment" data-val="10" onclick="app.setSpeedValue('basic', 10)"><span>10</span></div>
+                                </div>
+                            </div>
+                            <button type="button" class="speed-btn btn-next" onclick="app.adjustSpeed('basic', 1)">
+                                <svg viewBox="0 0 24 24" width="24" height="24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" fill="currentColor"/></svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -118,8 +160,65 @@
                 </div>
 
                 <div class="nav-buttons">
-                    <button class="nav-btn btn-back" onclick="app.navigate('screen-lluvia-menu')" data-i18n="back">Atrás</button>
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-lluvia-create-menu')" data-i18n="back">Atrás</button>
                     <button class="nav-btn btn-play" onclick="app.startCustomLluviaGame()" data-i18n="play">¡Jugar!</button>
+                </div>
+            </div>
+
+            <!-- Screen 1.4.2: Lluvia Create Multiplication Tables Game -->
+            <div id="screen-lluvia-create-tables" class="screen">
+                <h2 data-i18n="tablesTitle">Seleccionar Tablas</h2>
+                
+                <div class="config-panel center-content" style="max-width: 800px; width: 100%; margin-bottom: 1.5rem;">
+                    <div style="display: flex; gap: 2rem; width: 100%; justify-content: space-around; flex-wrap: wrap;">
+                        <label style="flex: 1; min-width: 200px; display: flex; justify-content: space-between; align-items: center;">
+                            <span data-i18n="startingLives">Vidas Iniciales:</span>
+                            <input type="number" id="lluvia-tables-lives" min="1" max="10" value="5">
+                        </label>
+                        <label style="flex: 1; min-width: 200px; display: flex; justify-content: space-between; align-items: center;">
+                            <span data-i18n="timeLimit">Tiempo (segundos):</span>
+                            <input type="number" id="lluvia-tables-time" min="10" max="600" value="90">
+                        </label>
+                    </div>
+                    <!-- Speed selector tables -->
+                    <div class="speed-selector-container">
+                        <span class="speed-label" data-i18n="fallingSpeed">Velocidad de Caída:</span>
+                        <div class="speed-controls">
+                            <button type="button" class="speed-btn btn-prev" onclick="app.adjustSpeed('tables', -1)">
+                                <svg viewBox="0 0 24 24" width="24" height="24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" fill="currentColor"/></svg>
+                            </button>
+                            <div class="speed-bar-wrapper">
+                                <div class="speed-bar-labels">
+                                    <span class="speed-min-max">Min</span>
+                                    <span class="speed-min-max">Max</span>
+                                </div>
+                                <div class="speed-bar" id="lluvia-tables-speed-bar">
+                                    <div class="speed-segment" data-val="1" onclick="app.setSpeedValue('tables', 1)"><span>1</span></div>
+                                    <div class="speed-segment" data-val="2" onclick="app.setSpeedValue('tables', 2)"><span>2</span></div>
+                                    <div class="speed-segment" data-val="3" onclick="app.setSpeedValue('tables', 3)"><span>3</span></div>
+                                    <div class="speed-segment" data-val="4" onclick="app.setSpeedValue('tables', 4)"><span>4</span></div>
+                                    <div class="speed-segment" data-val="5" onclick="app.setSpeedValue('tables', 5)"><span>5</span></div>
+                                    <div class="speed-segment" data-val="6" onclick="app.setSpeedValue('tables', 6)"><span>6</span></div>
+                                    <div class="speed-segment" data-val="7" onclick="app.setSpeedValue('tables', 7)"><span>7</span></div>
+                                    <div class="speed-segment" data-val="8" onclick="app.setSpeedValue('tables', 8)"><span>8</span></div>
+                                    <div class="speed-segment" data-val="9" onclick="app.setSpeedValue('tables', 9)"><span>9</span></div>
+                                    <div class="speed-segment" data-val="10" onclick="app.setSpeedValue('tables', 10)"><span>10</span></div>
+                                </div>
+                            </div>
+                            <button type="button" class="speed-btn btn-next" onclick="app.adjustSpeed('tables', 1)">
+                                <svg viewBox="0 0 24 24" width="24" height="24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" fill="currentColor"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="lluvia-tables-grid" class="tables-grid" style="margin-bottom: 1.5rem;">
+                    <!-- Checkboxes generated by JS -->
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="nav-btn btn-back" onclick="app.navigate('screen-lluvia-create-menu')" data-i18n="back">Atrás</button>
+                    <button class="nav-btn btn-play" onclick="app.startCustomLluviaTablesGame()" data-i18n="play">¡Jugar!</button>
                 </div>
             </div>
 

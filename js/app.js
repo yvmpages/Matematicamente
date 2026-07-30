@@ -71,7 +71,8 @@ const i18n = {
         customGame: "Configurar Partida",
         timeLimit: "Tiempo (segundos):",
         errors: "Errores",
-        hits: "Aciertos"
+        hits: "Aciertos",
+        fallingSpeed: "Velocidad de Caída:"
     },
     en: {
         reviewMode: "Review Mode",
@@ -145,7 +146,8 @@ const i18n = {
         customGame: "Custom Game",
         timeLimit: "Time (seconds):",
         errors: "Errors",
-        hits: "Hits"
+        hits: "Hits",
+        fallingSpeed: "Falling Speed:"
     }
 };
 
@@ -168,12 +170,16 @@ const app = {
         enemiesMode: 'prog',
         fastGamePhase: 1,
         fastGameLevelInPhase: 1,
-        activePowerups: []
+        activePowerups: [],
+        lluviaBasicSpeed: 5,
+        lluviaTablesSpeed: 5
     },
 
     init() {
         this.renderTablesGrid();
         this.applyTranslations();
+        this.setSpeedValue('basic', 5);
+        this.setSpeedValue('tables', 5);
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 if (document.getElementById('screen-level-complete').classList.contains('active')) {
@@ -192,6 +198,7 @@ const app = {
         const btn = document.getElementById('lang-toggle');
         btn.textContent = currentLang === 'es' ? '🇺🇸 English' : '🇪🇸 Español';
         this.applyTranslations();
+        this.renderTablesGrid();
     },
 
     applyTranslations() {
@@ -230,17 +237,50 @@ const app = {
     },
 
     renderTablesGrid() {
-        const grid = document.querySelector('.tables-grid');
-        grid.innerHTML = '';
-        for (let i = 1; i <= 10; i++) {
-            const div = document.createElement('div');
-            div.className = 'table-chk';
-            if (i === 1) div.classList.add('selected');
-            div.textContent = `Tabla del ${i}`;
-            div.dataset.table = i;
-            div.onclick = () => div.classList.toggle('selected');
-            grid.appendChild(div);
+        const grids = document.querySelectorAll('.tables-grid');
+        grids.forEach(grid => {
+            grid.innerHTML = '';
+            for (let i = 1; i <= 10; i++) {
+                const div = document.createElement('div');
+                div.className = 'table-chk';
+                if (i === 1) div.classList.add('selected');
+                div.textContent = currentLang === 'es' ? `Tabla del ${i}` : `Table of ${i}`;
+                div.dataset.table = i;
+                div.onclick = () => div.classList.toggle('selected');
+                grid.appendChild(div);
+            }
+        });
+    },
+
+    adjustSpeed(prefix, dir) {
+        let currentSpeed = prefix === 'basic' ? this.state.lluviaBasicSpeed : this.state.lluviaTablesSpeed;
+        let newSpeed = currentSpeed + dir;
+        if (newSpeed < 1) newSpeed = 1;
+        if (newSpeed > 10) newSpeed = 10;
+        this.setSpeedValue(prefix, newSpeed);
+    },
+
+    setSpeedValue(prefix, value) {
+        if (prefix === 'basic') {
+            this.state.lluviaBasicSpeed = value;
+        } else {
+            this.state.lluviaTablesSpeed = value;
         }
+
+        const bar = document.getElementById(`lluvia-${prefix}-speed-bar`);
+        if (!bar) return;
+
+        const segments = bar.querySelectorAll('.speed-segment');
+        segments.forEach(segment => {
+            const val = parseInt(segment.dataset.val);
+            if (val < value) {
+                segment.className = 'speed-segment filled';
+            } else if (val === value) {
+                segment.className = 'speed-segment active-val';
+            } else {
+                segment.className = 'speed-segment';
+            }
+        });
     },
 
     goToFinalConfig(mode) {
@@ -284,7 +324,7 @@ const app = {
                 };
             }
         } else if (mode === 'tables') {
-            const selected = Array.from(document.querySelectorAll('.tables-grid .table-chk.selected')).map(el => parseInt(el.dataset.table));
+            const selected = Array.from(document.querySelectorAll('#screen-tables .table-chk.selected')).map(el => parseInt(el.dataset.table));
             if (selected.length === 0) {
                 alert("Selecciona al menos una tabla");
                 return;
@@ -457,7 +497,8 @@ const app = {
         const config = {
             ops: [],
             lives: lives,
-            time: time
+            time: time,
+            speed: this.state.lluviaBasicSpeed || 5
         };
 
         if (useAdd) {
@@ -488,6 +529,43 @@ const app = {
                 divisorDigits: parseInt(document.getElementById('lluvia-div-divisor').value) || 1
             };
         }
+
+        this.state.mode = 'lluvia';
+        this.state.usedQuestions = [];
+        this.state.stats = { correct: 0, wrong: 0, history: [] };
+
+        document.getElementById('ui-layer').classList.remove('active');
+        document.getElementById('lluvia-game-layer').classList.remove('hidden');
+
+        if (window.lluviaGame) {
+            window.lluviaGame.start(config);
+        }
+    },
+
+    startCustomLluviaTablesGame() {
+        const selected = Array.from(document.querySelectorAll('#lluvia-tables-grid .table-chk.selected')).map(el => parseInt(el.dataset.table));
+        if (selected.length === 0) {
+            alert(currentLang === 'es' ? "Selecciona al menos una tabla" : "Select at least one table");
+            return;
+        }
+
+        const livesInput = document.getElementById('lluvia-tables-lives');
+        let lives = parseInt(livesInput.value) || 5;
+        if (lives < 1) lives = 1;
+        if (lives > 10) lives = 10;
+
+        const timeInput = document.getElementById('lluvia-tables-time');
+        let time = parseInt(timeInput.value) || 90;
+        if (time < 10) time = 10;
+        if (time > 600) time = 600;
+
+        const config = {
+            mode: 'tables',
+            tables: selected,
+            lives: lives,
+            time: time,
+            speed: this.state.lluviaTablesSpeed || 5
+        };
 
         this.state.mode = 'lluvia';
         this.state.usedQuestions = [];

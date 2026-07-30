@@ -93,8 +93,15 @@ class LluviaGame {
             const config = difficultyOrConfig;
             this.lives = config.lives || 5;
             this.timer = config.time || 90;
-            // set speed based on complexity or use standard Medium speed
-            this.speed = 6;
+            if (config.speed) {
+                // config.speed is 1 to 10
+                // Map 1 to physics speed 2 (~48.5s to fall)
+                // Map 5 to physics speed 6 (~16.2s to fall, default)
+                // Map 10 to physics speed 11 (~8.8s to fall, fast but readable)
+                this.speed = config.speed + 1;
+            } else {
+                this.speed = 6;
+            }
         }
         
         // Configure App state

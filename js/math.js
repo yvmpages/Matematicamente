@@ -391,49 +391,57 @@ const mathEngine = {
         } else {
             // Custom Config Mode
             const config = difficultyOrConfig;
-            const ops = config.ops;
-            op = ops[Math.floor(Math.random() * ops.length)];
+            
+            if (config.mode === 'tables' || config.tables) {
+                const table = config.tables[Math.floor(Math.random() * config.tables.length)];
+                const multiplier = Math.floor(Math.random() * 10) + 1;
+                question = `${table} × ${multiplier}`;
+                answer = table * multiplier;
+            } else {
+                const ops = config.ops;
+                op = ops[Math.floor(Math.random() * ops.length)];
 
-            if (op === 'add') {
-                const conf = config.add;
-                let numbers = [];
-                for(let i=0; i<conf.count; i++) numbers.push(this.getRandomInt(conf.digits));
-                question = numbers.join(' + ');
-                answer = numbers.reduce((a, b) => a + b, 0);
-            } 
-            else if (op === 'sub') {
-                const conf = config.sub;
-                let n1 = this.getRandomInt(conf.digits1);
-                let n2 = this.getRandomInt(conf.digits2);
-                if (n1 < n2) [n1, n2] = [n2, n1];
-                question = `${n1} - ${n2}`;
-                answer = n1 - n2;
-            }
-            else if (op === 'mul') {
-                const conf = config.mul;
-                let n1 = this.getRandomInt(conf.digits1);
-                let n2 = this.getRandomInt(conf.digits2);
-                question = `${n1} × ${n2}`;
-                answer = n1 * n2;
-            }
-            else if (op === 'div') {
-                const conf = config.div;
-                let divisor = this.getRandomInt(conf.divisorDigits);
-                let qDigits = Math.max(1, conf.dividendDigits - conf.divisorDigits);
-                
-                let minDividend = Math.pow(10, conf.dividendDigits - 1);
-                let maxDividend = Math.pow(10, conf.dividendDigits) - 1;
-                
-                let minQ = Math.ceil(minDividend / divisor);
-                let maxQ = Math.floor(maxDividend / divisor);
-                let quotient = 2;
-                if (minQ <= maxQ) {
-                    quotient = Math.floor(Math.random() * (maxQ - minQ + 1)) + minQ;
+                if (op === 'add') {
+                    const conf = config.add;
+                    let numbers = [];
+                    for(let i=0; i<conf.count; i++) numbers.push(this.getRandomInt(conf.digits));
+                    question = numbers.join(' + ');
+                    answer = numbers.reduce((a, b) => a + b, 0);
+                } 
+                else if (op === 'sub') {
+                    const conf = config.sub;
+                    let n1 = this.getRandomInt(conf.digits1);
+                    let n2 = this.getRandomInt(conf.digits2);
+                    if (n1 < n2) [n1, n2] = [n2, n1];
+                    question = `${n1} - ${n2}`;
+                    answer = n1 - n2;
                 }
-                
-                let dividend = divisor * quotient;
-                question = `${dividend} ÷ ${divisor}`;
-                answer = quotient;
+                else if (op === 'mul') {
+                    const conf = config.mul;
+                    let n1 = this.getRandomInt(conf.digits1);
+                    let n2 = this.getRandomInt(conf.digits2);
+                    question = `${n1} × ${n2}`;
+                    answer = n1 * n2;
+                }
+                else if (op === 'div') {
+                    const conf = config.div;
+                    let divisor = this.getRandomInt(conf.divisorDigits);
+                    let qDigits = Math.max(1, conf.dividendDigits - conf.divisorDigits);
+                    
+                    let minDividend = Math.pow(10, conf.dividendDigits - 1);
+                    let maxDividend = Math.pow(10, conf.dividendDigits) - 1;
+                    
+                    let minQ = Math.ceil(minDividend / divisor);
+                    let maxQ = Math.floor(maxDividend / divisor);
+                    let quotient = 2;
+                    if (minQ <= maxQ) {
+                        quotient = Math.floor(Math.random() * (maxQ - minQ + 1)) + minQ;
+                    }
+                    
+                    let dividend = divisor * quotient;
+                    question = `${dividend} ÷ ${divisor}`;
+                    answer = quotient;
+                }
             }
         }
 
