@@ -120,13 +120,26 @@ body {
     font-family: var(--font-ui);
     z-index: 100;
     text-decoration: none;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.tutorial-btn .external-arrow {
+    font-size: 0.85em;
+    line-height: 1;
+    opacity: 0.85;
+    font-weight: 700;
 }
 
 .tutorial-btn:hover {
     background: var(--primary);
     transform: scale(1.05);
     box-shadow: 0 0 10px var(--primary);
+}
+
+.tutorial-btn:hover .external-arrow {
+    opacity: 1;
 }
 
 /* Screens */
